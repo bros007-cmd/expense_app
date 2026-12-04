@@ -1,0 +1,2867 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>កម្មវិធីគ្រប់គ្រងចំណាយរួម (KHR / ៛)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Noto Sans Khmer", "Inter", system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-card {
+      animation: fadeSlideUp 0.18s ease-out;
+    }
+
+    @keyframes pulseRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45);
+      }
+      70% {
+        box-shadow: 0 0 0 10px rgba(225, 29, 72, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(225, 29, 72, 0);
+      }
+    }
+
+    .voice-listening {
+      animation: pulseRing 1.4s infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen pb-16">
+  <!-- Non-blocking Toast Container -->
+  <div
+    id="toastContainer"
+    class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-md pointer-events-none"
+    aria-live="polite"
+  ></div>
+
+  <!-- Top App Bar -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 shadow-2xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand & Editable Group Title -->
+        <div class="flex items-center gap-3 min-w-0 flex-1">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h1 id="groupTitleHeading" class="text-base sm:text-lg font-bold text-slate-900 truncate">
+                កម្មវិធីគ្រប់គ្រងចំណាយរួម
+              </h1>
+              <button
+                id="openGroupTitleBtn"
+                type="button"
+                class="px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:text-emerald-700 bg-slate-100 hover:bg-emerald-50 rounded-lg transition shrink-0"
+              >
+                កែឈ្មោះ
+              </button>
+            </div>
+            <p id="storageModeText" class="text-[11px] sm:text-xs text-slate-500 truncate">
+              រូបិយប័ណ្ណ៖ ប្រាក់រៀល (៛) • ថវិការួម • កំពុងត្រួតពិនិត្យកន្លែងរក្សាទុក...
+            </p>
+          </div>
+        </div>
+
+        <!-- Top Quick Jump Buttons -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button
+            id="topJumpContribBtn"
+            type="button"
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] rounded-xl shadow-2xs transition"
+          >
+            + កត់ចូលរួម
+          </button>
+          <button
+            id="topJumpExpenseBtn"
+            type="button"
+            class="flex-1 sm:flex-initial px-3.5 py-2.5 text-xs sm:text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 active:scale-[0.99] rounded-xl shadow-2xs transition"
+          >
+            + កត់ចំណាយ
+          </button>
+        </div>
+      </div>
+
+      <!-- Storage Warning Banner -->
+      <div
+        id="storageWarningBanner"
+        class="hidden mt-3 px-3.5 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-wrap items-center justify-between gap-2"
+      >
+        <span>
+          <strong>⚠️ ប្រយ័ត្ន៖</strong> Browser កំពុងរារាំងការរក្សាទុកជាប់ (ឧ. Private/Incognito ឬ <code>file://</code>) — ទិន្នន័យនឹងបាត់បង់ពេលបិទទំព័រ។ សូមនាំចេញ JSON ទុកជាប្រចាំ។
+        </span>
+        <button
+          id="bannerExportBtn"
+          type="button"
+          class="px-2.5 py-1 text-[11px] font-bold bg-amber-200/80 hover:bg-amber-300/80 text-amber-950 rounded-lg transition shrink-0"
+        >
+          នាំចេញ JSON ឥឡូវ
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 space-y-5">
+    <!-- 1. Top Summary Cards -->
+    <section aria-label="សង្ខេបថវិការួម" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ចំនួនចូលរួមសរុប</p>
+          <p id="totalContributionsValue" class="text-xl sm:text-2xl font-bold text-emerald-700 mt-1 tabular-nums truncate">
+            0 ៛
+          </p>
+          <p id="totalContributionsSub" class="text-[11px] text-slate-400 mt-1">0 លើកចូលរួម</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-lg shrink-0">
+          +
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ចំណាយសរុប</p>
+          <p id="totalExpensesValue" class="text-xl sm:text-2xl font-bold text-rose-700 mt-1 tabular-nums truncate">
+            0 ៛
+          </p>
+          <p id="totalExpensesSub" class="text-[11px] text-slate-400 mt-1">0 លើកចំណាយ</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-lg shrink-0">
+          −
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">នៅសល់សរុប</p>
+          <p id="remainingBalanceValue" class="text-xl sm:text-2xl font-bold text-sky-700 mt-1 tabular-nums truncate">
+            0 ៛
+          </p>
+          <p id="remainingBalanceSub" class="text-[11px] text-slate-400 mt-1">ចំនួនចូលរួម − ចំណាយ</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-lg shrink-0">
+          ៛
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-xs sm:text-sm font-medium text-slate-500">ចំនួនប្រតិបត្តិការ</p>
+          <p id="transactionCountValue" class="text-xl sm:text-2xl font-bold text-indigo-700 mt-1 tabular-nums truncate">
+            0 ប្រតិបត្តិការ
+          </p>
+          <p id="transactionCountSub" class="text-[11px] text-slate-400 mt-1">0 សមាជិក</p>
+        </div>
+        <div class="w-11 h-11 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-base shrink-0">
+          #
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Inline Quick Entry Form + Voice Input Assistant -->
+    <section aria-label="កត់ត្រារហ័ស និងបញ្ចូលដោយសំឡេង" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Quick Inline Entry Form (7 cols) -->
+      <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">កត់ត្រាចូលរួម ឬចំណាយ</h2>
+            <p class="text-xs text-slate-500">បញ្ចូលទិន្នន័យដោយផ្ទាល់ និងរក្សាទុកស្វ័យប្រវត្តិ</p>
+          </div>
+
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/70">
+            <button
+              id="entryModeContributionBtn"
+              type="button"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-2xs transition"
+            >
+              + ចូលរួម / ចំណូល
+            </button>
+            <button
+              id="entryModeExpenseBtn"
+              type="button"
+              class="px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition"
+            >
+              − ចំណាយ
+            </button>
+          </div>
+        </div>
+
+        <form id="quickEntryForm" class="space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="entryMemberSelect" class="text-xs font-semibold text-slate-700">
+                  សមាជិក
+                </label>
+                <button
+                  id="toggleNewMemberInputBtn"
+                  type="button"
+                  class="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800"
+                >
+                  + វាយឈ្មោះថ្មី
+                </button>
+              </div>
+              <select
+                id="entryMemberSelect"
+                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+              ></select>
+              <input
+                id="entryNewMemberInput"
+                type="text"
+                placeholder="វាយឈ្មោះសមាជិកថ្មី (ឧ. ពិសី)"
+                class="hidden mt-1.5 w-full px-3 py-2 text-xs sm:text-sm bg-emerald-50/40 border border-emerald-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+              />
+            </div>
+
+            <div>
+              <label for="entryAmountInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                ចំនួនប្រាក់ (៛) <span class="text-rose-500">*</span>
+              </label>
+              <input
+                id="entryAmountInput"
+                type="number"
+                min="1"
+                step="any"
+                placeholder="ឧទាហរណ៍៖ 50000"
+                class="w-full px-3 py-2.5 text-sm font-bold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="entryCategorySelect" class="block text-xs font-semibold text-slate-700 mb-1">
+                ប្រភេទ
+              </label>
+              <select
+                id="entryCategorySelect"
+                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+              >
+                <option value="ចូលថវិកា">ចូលថវិកា</option>
+                <option value="អាហារ">អាហារ</option>
+                <option value="ដឹកជញ្ជូន">ដឹកជញ្ជូន</option>
+                <option value="ទីកន្លែង">ទីកន្លែង</option>
+                <option value="ទូទៅ">ទូទៅ</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="entryNoteInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                បរិយាយ / កំណត់ចំណាំ
+              </label>
+              <input
+                id="entryNoteInput"
+                type="text"
+                placeholder="ឧ. អាហារថ្ងៃត្រង់ ឬ ចូលថវិកា"
+                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+              />
+            </div>
+
+            <div>
+              <label for="entryDateInput" class="block text-xs font-semibold text-slate-700 mb-1">
+                កាលបរិច្ឆេទ
+              </label>
+              <input
+                id="entryDateInput"
+                type="date"
+                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+              />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-medium text-slate-500 mr-0.5">ថែមរហ័ស៖</span>
+              <button type="button" data-chip-amount="10000" class="amt-chip px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg transition">
+                +10,000 ៛
+              </button>
+              <button type="button" data-chip-amount="25000" class="amt-chip px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg transition">
+                +25,000 ៛
+              </button>
+              <button type="button" data-chip-amount="50000" class="amt-chip px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg transition">
+                +50,000 ៛
+              </button>
+              <button type="button" data-chip-amount="100000" class="amt-chip px-2.5 py-1 text-xs font-semibold bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 rounded-lg transition">
+                +100,000 ៛
+              </button>
+            </div>
+
+            <button
+              id="quickEntrySubmitBtn"
+              type="submit"
+              class="w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-2xs transition"
+            >
+              + រក្សាទុកការចូលរួម
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Voice Input Assistant Card (5 cols) -->
+      <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-3">
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm sm:text-base font-bold text-slate-900">បញ្ចូលដោយ Voice</h2>
+              <p id="voiceCapabilityHint" class="text-xs text-slate-500">
+                ឧ. «សុខា ចូលរួម ៥ ម៉ឺន» ឬ «ដារ៉ា ចំណាយ 25000 ថ្លៃកាហ្វេ»
+              </p>
+            </div>
+
+            <select
+              id="voiceLangSelect"
+              aria-label="ជ្រើសរើសភាសាសំឡេង"
+              class="px-2.5 py-1.5 text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+            >
+              <option value="km-KH">ខ្មែរ (km-KH)</option>
+              <option value="en-US">English (en-US)</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button
+              id="voiceRecordBtn"
+              type="button"
+              class="px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-xl shadow-2xs transition flex items-center gap-2 shrink-0"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+              </svg>
+              <span id="voiceRecordBtnText">ចាប់ផ្តើមនិយាយ</span>
+            </button>
+            <p id="voiceStatusLabel" class="text-xs text-slate-500 truncate">
+              ត្រៀមខ្លួនទទួលសំឡេង ឬអត្ថបទ
+            </p>
+          </div>
+
+          <div>
+            <label for="voiceTranscriptInput" class="block text-[11px] font-semibold text-slate-600 mb-1">
+              អត្ថបទសំឡេង / ប្រអប់វិភាគអត្ថបទ (អាចវាយបញ្ចូលដោយផ្ទាល់បាន)
+            </label>
+            <textarea
+              id="voiceTranscriptInput"
+              rows="2"
+              placeholder="ឧទាហរណ៍៖ វណ្ណា ចូលរួម 100000 ៛ ឬ សុខា ចំណាយ 35000 អាហារថ្ងៃត្រង់..."
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 focus:bg-white transition"
+            ></textarea>
+          </div>
+
+          <div id="voicePreviewBox" class="p-3 rounded-xl bg-indigo-50/60 border border-indigo-200/70 space-y-2 text-xs">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-indigo-950">ពិនិត្យមុនរក្សាទុក (កែបាន)</span>
+              <button
+                id="parseVoiceTextBtn"
+                type="button"
+                class="px-2.5 py-1 text-[11px] font-bold text-indigo-700 bg-white hover:bg-indigo-100 border border-indigo-200 rounded-lg transition"
+              >
+                វិភាគអត្ថបទឡើងវិញ
+              </button>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <span class="text-[11px] text-slate-500">ប្រភេទ៖</span>
+                <select
+                  id="voiceParsedType"
+                  class="mt-0.5 w-full px-2 py-1 text-xs font-bold bg-white border border-indigo-200 rounded-lg"
+                >
+                  <option value="contribution">ចូលរួម / ចំណូល (+)</option>
+                  <option value="expense">ចំណាយ (−)</option>
+                </select>
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-500">សមាជិក៖</span>
+                <input
+                  id="voiceParsedMember"
+                  type="text"
+                  class="mt-0.5 w-full px-2 py-1 text-xs font-semibold bg-white border border-indigo-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-500">ចំនួនប្រាក់ (៛)៖</span>
+                <input
+                  id="voiceParsedAmount"
+                  type="number"
+                  min="1"
+                  step="any"
+                  class="mt-0.5 w-full px-2 py-1 text-xs font-bold tabular-nums bg-white border border-indigo-200 rounded-lg"
+                />
+              </div>
+              <div>
+                <span class="text-[11px] text-slate-500">បរិយាយ៖</span>
+                <input
+                  id="voiceParsedNote"
+                  type="text"
+                  class="mt-0.5 w-full px-2 py-1 text-xs bg-white border border-indigo-200 rounded-lg"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button
+          id="voiceSaveEntryBtn"
+          type="button"
+          class="w-full py-2.5 text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-2xs transition"
+        >
+          ✓ រក្សាទុកពី Voice / អត្ថបទ
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Navigation Tabs + Search & Category Filters -->
+    <section class="space-y-3.5">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div
+          role="tablist"
+          aria-label="ផ្ទាំងគ្រប់គ្រង"
+          class="grid grid-cols-4 sm:inline-flex bg-white p-1 rounded-2xl border border-slate-200/80 shadow-2xs"
+        >
+          <button
+            type="button"
+            role="tab"
+            data-tab="ALL"
+            aria-selected="true"
+            class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-900 text-white transition"
+          >
+            ទាំងអស់
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-tab="contribution"
+            aria-selected="false"
+            class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition"
+          >
+            ចូលរួម
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-tab="expense"
+            aria-selected="false"
+            class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition"
+          >
+            ចំណាយ
+          </button>
+          <button
+            type="button"
+            role="tab"
+            data-tab="members"
+            aria-selected="false"
+            class="tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition"
+          >
+            សមាជិក
+          </button>
+        </div>
+
+        <div id="filterControlsRow" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 flex-1 md:max-w-lg justify-end">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="searchTxInput"
+              type="text"
+              placeholder="ស្វែងរកសមាជិក ឬបរិយាយ..."
+              class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition"
+            />
+          </div>
+
+          <select
+            id="filterCategorySelect"
+            aria-label="ត្រងតាមប្រភេទ"
+            class="px-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 transition sm:w-44"
+          >
+            <option value="ALL">គ្រប់ប្រភេទ</option>
+            <option value="ចូលថវិកា">ចូលថវិកា</option>
+            <option value="អាហារ">អាហារ</option>
+            <option value="ដឹកជញ្ជូន">ដឹកជញ្ជូន</option>
+            <option value="ទីកន្លែង">ទីកន្លែង</option>
+            <option value="ទូទៅ">ទូទៅ</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TAB VIEW A: Transactions List -->
+      <div id="transactionsSection" class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+        <div class="px-4 sm:px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <h2 id="transactionsSectionTitle" class="text-sm sm:text-base font-bold text-slate-900">ប្រតិបត្តិការទាំងអស់</h2>
+            <p id="transactionsSectionSub" class="text-xs text-slate-500">បង្ហាញ 0 ធាតុ • ចុច «កែសម្រួល» ឬ «លុប» បានភ្លាមៗ</p>
+          </div>
+          <button
+            id="clearFiltersBtn"
+            type="button"
+            class="hidden px-3 py-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition"
+          >
+            សម្អាតតម្រង
+          </button>
+        </div>
+
+        <div id="transactionsListContainer" class="divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- TAB VIEW B: Members Breakdown & Management -->
+      <div id="membersSection" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900 mb-3">បន្ថែមសមាជិកក្រុម</h2>
+          <form id="addMemberForm" class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="addMemberNameInput"
+              type="text"
+              placeholder="បញ្ចូលឈ្មោះសមាជិក (ឧទាហរណ៍៖ វណ្ណា)"
+              class="flex-1 px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+            />
+            <button
+              type="submit"
+              class="px-5 py-2.5 text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 rounded-xl transition shrink-0"
+            >
+              + បន្ថែមសមាជិក
+            </button>
+          </form>
+        </div>
+
+        <div id="membersCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- 4. Telegram Group Integration & Data Backup/Restore Section -->
+    <section aria-label="ភ្ជាប់ក្រុម Telegram និងគ្រប់គ្រងទិន្នន័យ" class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-slate-900">ភ្ជាប់ក្រុម Telegram</h2>
+            <p class="text-xs text-slate-500">ផ្ញើរបាយការណ៍សង្ខេប ឬដំណឹងចូលរួម/ចំណាយទៅកាន់ក្រុម Telegram</p>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-200">
+            <input
+              id="tgAutoNotifyToggle"
+              type="checkbox"
+              class="w-4 h-4 rounded text-emerald-600 focus:ring-emerald-500"
+            />
+            <span class="text-xs font-semibold text-slate-700">ផ្ញើស្វ័យប្រវត្តិពេលកត់ថ្មី</span>
+          </label>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="tgBotTokenInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Bot Token
+            </label>
+            <input
+              id="tgBotTokenInput"
+              type="password"
+              placeholder="ឧ. 123456789:AAHxyz..."
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 focus:bg-white transition"
+            />
+          </div>
+          <div>
+            <label for="tgGroupChatIdInput" class="block text-xs font-semibold text-slate-700 mb-1">
+              Group Chat ID (គាំទ្រ -100...)
+            </label>
+            <input
+              id="tgGroupChatIdInput"
+              type="text"
+              placeholder="ឧ. -1001234567890"
+              class="w-full px-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 focus:bg-white transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <label for="tgSummaryPreview" class="text-xs font-semibold text-slate-700">
+              សាររបាយការណ៍សង្ខេប (អាចកែមុនផ្ញើ ឬចម្លង)
+            </label>
+            <button
+              id="refreshTgReportBtn"
+              type="button"
+              class="text-[11px] font-semibold text-sky-700 hover:text-sky-800"
+            >
+              ធ្វើបច្ចុប្បន្នភាពរបាយការណ៍
+            </button>
+          </div>
+          <textarea
+            id="tgSummaryPreview"
+            rows="4"
+            class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-sky-500/30 focus:border-sky-500 focus:bg-white transition"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="saveTgConfigBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            រក្សាទុកការកំណត់
+          </button>
+          <button
+            id="fetchTgUpdatesBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition"
+          >
+            ទាញសារពី Telegram Chat
+          </button>
+          <button
+            id="testTgConnectionBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 border border-sky-200/80 rounded-xl transition"
+          >
+            សាកល្បងផ្ញើទៅក្រុម
+          </button>
+          <button
+            id="sendTgSummaryBtn"
+            type="button"
+            class="px-4 py-2 text-xs sm:text-sm font-bold text-white bg-sky-600 hover:bg-sky-700 rounded-xl shadow-2xs transition"
+          >
+            ផ្ញើរបាយការណ៍ទៅ Telegram
+          </button>
+          <button
+            id="copyTgReportBtn"
+            type="button"
+            class="px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition"
+          >
+            ចម្លងសារ
+          </button>
+        </div>
+
+        <div id="tgInboxPanel" class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="space-y-0.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-800">សារចូលពី Telegram Chat (getUpdates)</span>
+                <span id="tgPollCountdownBadge" class="px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700">
+                  បិទ Auto-Poll
+                </span>
+              </div>
+              <span id="tgInboxStatus" class="block text-[11px] text-slate-500">
+                ផ្ញើសារចូល Group ដូចជា «សុខា ចូលរួម 50000» ឬ «ដារ៉ា ចំណាយ 20000 កាហ្វេ» ឬ «/summary» រួចចុចទាញសារ
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                <input id="tgAutoPollToggle" type="checkbox" class="w-3.5 h-3.5 rounded text-sky-600" />
+                <span>Auto-Poll</span>
+              </label>
+              <select
+                id="tgPollIntervalSelect"
+                aria-label="រយៈពេលទាញសារស្វ័យប្រវត្តិ"
+                class="px-2 py-1 text-[11px] font-semibold bg-white border border-slate-200 rounded-lg"
+              >
+                <option value="10">10s</option>
+                <option value="20" selected>20s</option>
+                <option value="30">30s</option>
+                <option value="60">60s</option>
+              </select>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                <input id="tgAutoImportToggle" type="checkbox" class="w-3.5 h-3.5 rounded text-emerald-600" />
+                <span>បញ្ចូលស្វ័យប្រវត្តិ</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 cursor-pointer select-none bg-white px-2.5 py-1 rounded-lg border border-slate-200">
+                <input id="tgAutoReplyCmdToggle" type="checkbox" class="w-3.5 h-3.5 rounded text-indigo-600" />
+                <span>ឆ្លើយ /summary</span>
+              </label>
+              <button
+                id="clearTgInboxBtn"
+                type="button"
+                class="px-2 py-1 text-[11px] font-semibold text-slate-600 hover:text-rose-700 bg-white hover:bg-rose-50 border border-slate-200 rounded-lg transition"
+              >
+                សម្អាត
+              </button>
+            </div>
+          </div>
+          <div id="tgInboxList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs">
+            <p class="text-[11px] text-slate-400">មិនទាន់មានសារទាញយកនៅឡើយទេ។</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs flex flex-col justify-between space-y-4">
+        <div class="space-y-2">
+          <h2 class="text-sm sm:text-base font-bold text-slate-900">គ្រប់គ្រងទិន្នន័យ (Storage & JSON)</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            ទិន្នន័យត្រូវបានរក្សាទុកជាប់ក្នុង Browser (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">localStorage</code>) ដោយស្វ័យប្រវត្តិ។ ប្រសិនបើ Browser រារាំង <code class="bg-slate-100 px-1.5 py-0.5 rounded text-[11px]">localStorage</code> កម្មវិធីនឹងជូនដំណឹងភ្លាម ហើយអ្នកអាចនាំចេញ/នាំចូល JSON ឬកំណត់ទិន្នន័យគំរូឡើងវិញបានគ្រប់ពេល។
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button
+            id="exportJsonBtn"
+            type="button"
+            class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            នាំចេញ JSON
+          </button>
+          <button
+            id="importJsonBtn"
+            type="button"
+            class="px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 rounded-xl transition"
+          >
+            នាំចូល JSON
+          </button>
+          <input id="importJsonFileInput" type="file" accept="application/json,.json" class="hidden" />
+          <button
+            id="resetDemoBtn"
+            type="button"
+            class="sm:col-span-2 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-xl transition"
+          >
+            កំណត់ទិន្នន័យគំរូឡើងវិញ
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Edit Transaction Modal -->
+  <div
+    id="editTxModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-2xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editTxModalTitle"
+  >
+    <div class="bg-white rounded-3xl w-full max-w-md border border-slate-200 shadow-2xl overflow-hidden animate-card">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 id="editTxModalTitle" class="text-base font-bold text-slate-900">កែសម្រួលប្រតិបត្តិការ</h3>
+        <button
+          id="closeEditTxModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition"
+          aria-label="បិទ"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="editTxForm" class="p-5 space-y-3.5">
+        <input type="hidden" id="editTxId" />
+
+        <div>
+          <label for="editTxType" class="block text-xs font-semibold text-slate-700 mb-1">ប្រភេទប្រតិបត្តិការ</label>
+          <select
+            id="editTxType"
+            class="w-full px-3.5 py-2.5 text-sm font-semibold bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+          >
+            <option value="contribution">ចូលរួម / ចំណូល (+)</option>
+            <option value="expense">ចំណាយ (−)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="editTxMember" class="block text-xs font-semibold text-slate-700 mb-1">សមាជិក</label>
+          <select
+            id="editTxMember"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+          ></select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="editTxCategory" class="block text-xs font-semibold text-slate-700 mb-1">ប្រភេទ</label>
+            <select
+              id="editTxCategory"
+              class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+            >
+              <option value="ចូលថវិកា">ចូលថវិកា</option>
+              <option value="អាហារ">អាហារ</option>
+              <option value="ដឹកជញ្ជូន">ដឹកជញ្ជូន</option>
+              <option value="ទីកន្លែង">ទីកន្លែង</option>
+              <option value="ទូទៅ">ទូទៅ</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="editTxDate" class="block text-xs font-semibold text-slate-700 mb-1">កាលបរិច្ឆេទ</label>
+            <input
+              id="editTxDate"
+              type="date"
+              class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="editTxNote" class="block text-xs font-semibold text-slate-700 mb-1">បរិយាយ / កំណត់ចំណាំ</label>
+          <input
+            id="editTxNote"
+            type="text"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+          />
+        </div>
+
+        <div>
+          <label for="editTxAmount" class="block text-xs font-semibold text-slate-700 mb-1">ចំនួនប្រាក់ (៛)</label>
+          <input
+            id="editTxAmount"
+            type="number"
+            min="1"
+            step="any"
+            class="w-full px-3.5 py-2.5 text-sm font-bold tabular-nums bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+          />
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5">
+          <button
+            id="cancelEditTxBtn"
+            type="button"
+            class="px-4 py-2.5 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            បោះបង់
+          </button>
+          <button
+            type="submit"
+            class="px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-2xs transition"
+          >
+            រក្សាទុកការកែប្រែ
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Member Modal -->
+  <div
+    id="editMemberModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-2xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="editMemberModalTitle"
+  >
+    <div class="bg-white rounded-3xl w-full max-w-sm border border-slate-200 shadow-2xl overflow-hidden animate-card">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 id="editMemberModalTitle" class="text-base font-bold text-slate-900">កែឈ្មោះសមាជិក</h3>
+        <button
+          id="closeEditMemberModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition"
+          aria-label="បិទ"
+        >
+          ✕
+        </button>
+      </div>
+      <form id="editMemberForm" class="p-5 space-y-4">
+        <input type="hidden" id="editMemberId" />
+        <div>
+          <label for="editMemberNameInput" class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះសមាជិក</label>
+          <input
+            id="editMemberNameInput"
+            type="text"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            id="cancelEditMemberBtn"
+            type="button"
+            class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            បោះបង់
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition"
+          >
+            រក្សាទុក
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Group Title Modal -->
+  <div
+    id="groupTitleModal"
+    class="fixed inset-0 z-40 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-2xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="groupTitleModalLabel"
+  >
+    <div class="bg-white rounded-3xl w-full max-w-sm border border-slate-200 shadow-2xl overflow-hidden animate-card">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <h3 id="groupTitleModalLabel" class="text-base font-bold text-slate-900">កែឈ្មោះក្រុម / កម្មវិធី</h3>
+        <button
+          id="closeGroupTitleModalBtn"
+          type="button"
+          class="w-8 h-8 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition"
+          aria-label="បិទ"
+        >
+          ✕
+        </button>
+      </div>
+      <form id="groupTitleForm" class="p-5 space-y-4">
+        <div>
+          <label for="groupTitleInput" class="block text-xs font-semibold text-slate-700 mb-1">ឈ្មោះកម្មវិធី</label>
+          <input
+            id="groupTitleInput"
+            type="text"
+            class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 focus:bg-white transition"
+          />
+        </div>
+        <div class="flex items-center justify-end gap-2">
+          <button
+            id="cancelGroupTitleBtn"
+            type="button"
+            class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+          >
+            បោះបង់
+          </button>
+          <button
+            type="submit"
+            class="px-4 py-2 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl transition"
+          >
+            រក្សាទុក
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- In-App Confirmation Modal -->
+  <div
+    id="confirmModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-2xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirmModalTitle"
+  >
+    <div class="bg-white rounded-3xl w-full max-w-sm border border-slate-200 shadow-2xl p-5 space-y-4 animate-card">
+      <div class="space-y-1.5">
+        <h3 id="confirmModalTitle" class="text-base font-bold text-slate-900">បញ្ជាក់សកម្មភាព</h3>
+        <p id="confirmModalMessage" class="text-xs sm:text-sm text-slate-600 leading-relaxed"></p>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          id="confirmCancelBtn"
+          type="button"
+          class="px-4 py-2 text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+        >
+          បោះបង់
+        </button>
+        <button
+          id="confirmAcceptBtn"
+          type="button"
+          class="px-4 py-2 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl transition"
+        >
+          យល់ព្រម
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const APP_STORAGE_KEY = 'khmer_shared_expense_pooled_v1';
+    const TG_STORAGE_KEY = 'khmer_shared_expense_tg_v1';
+
+    let memoryStore = {};
+    let localStorageOk = false;
+    let pendingConfirmFn = null;
+    let lastDeletedSnapshot = null;
+
+    function checkStorage() {
+      try {
+        const probe = '__kh_shared_probe__';
+        window.localStorage.setItem(probe, 'ok');
+        window.localStorage.removeItem(probe);
+        localStorageOk = true;
+      } catch (err) {
+        localStorageOk = false;
+      }
+
+      const statusEl = document.getElementById('storageModeText');
+      const bannerEl = document.getElementById('storageWarningBanner');
+
+      if (statusEl) {
+        statusEl.textContent = localStorageOk
+          ? 'រូបិយប័ណ្ណ៖ ប្រាក់រៀល (៛) • ថវិការួម • រក្សាទុកជាប់ក្នុង Browser'
+          : 'រូបិយប័ណ្ណ៖ ប្រាក់រៀល (៛) • ថវិការួម • ⚠️ រក្សាទុកបណ្តោះអាសន្នតែពេលបើកទំព័រ';
+      }
+
+      if (bannerEl) {
+        bannerEl.classList.toggle('hidden', localStorageOk);
+      }
+    }
+
+    function readKey(key) {
+      if (localStorageOk) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          localStorageOk = false;
+          checkStorage();
+        }
+      }
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+    }
+
+    function writeKey(key, value) {
+      memoryStore[key] = value;
+      if (localStorageOk) {
+        try {
+          window.localStorage.setItem(key, value);
+          return true;
+        } catch (err) {
+          localStorageOk = false;
+          checkStorage();
+          showToast(
+            'មិនអាចរក្សាទុកជាប់ក្នុង Browser បានទេ — ទិន្នន័យត្រូវបានរក្សាបណ្តោះអាសន្នក្នុងម៉ាស៊ីន',
+            'error'
+          );
+          return false;
+        }
+      }
+      return false;
+    }
+
+    const CATEGORIES = ['ចូលថវិកា', 'អាហារ', 'ដឹកជញ្ជូន', 'ទីកន្លែង', 'ទូទៅ'];
+
+    function todayISO() {
+      const d = new Date();
+      const yyyy = d.getFullYear();
+      const mm = String(d.getMonth() + 1).padStart(2, '0');
+      const dd = String(d.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}`;
+    }
+
+    function createDemoState() {
+      const today = todayISO();
+      const now = Date.now();
+      return {
+        groupTitle: 'កម្មវិធីគ្រប់គ្រងចំណាយរួម',
+        members: [
+          { id: 'm-1', name: 'សុខា' },
+          { id: 'm-2', name: 'ដារ៉ា' },
+          { id: 'm-3', name: 'វណ្ណា' },
+        ],
+        transactions: [
+          {
+            id: 'tx-101',
+            type: 'contribution',
+            memberId: 'm-1',
+            category: 'ចូលថវិកា',
+            note: 'ចូលថវិការួមលើកទី១',
+            amount: 200000,
+            date: today,
+            createdAt: now - 3600000 * 4,
+          },
+          {
+            id: 'tx-102',
+            type: 'contribution',
+            memberId: 'm-2',
+            category: 'ចូលថវិកា',
+            note: 'ចូលថវិការួមលើកទី១',
+            amount: 150000,
+            date: today,
+            createdAt: now - 3600000 * 3,
+          },
+          {
+            id: 'tx-103',
+            type: 'expense',
+            memberId: 'm-1',
+            category: 'អាហារ',
+            note: 'អាហារពេលថ្ងៃត្រង់ក្រុម',
+            amount: 75000,
+            date: today,
+            createdAt: now - 3600000 * 2,
+          },
+          {
+            id: 'tx-104',
+            type: 'expense',
+            memberId: 'm-3',
+            category: 'ដឹកជញ្ជូន',
+            note: 'ថ្លៃធ្វើដំណើរ និងចំណត',
+            amount: 45000,
+            date: today,
+            createdAt: now - 3600000,
+          },
+        ],
+      };
+    }
+
+    function sanitizeAppState(raw) {
+      const demo = createDemoState();
+      if (!raw || typeof raw !== 'object') return demo;
+
+      const groupTitle =
+        typeof raw.groupTitle === 'string' && raw.groupTitle.trim()
+          ? raw.groupTitle.trim()
+          : demo.groupTitle;
+
+      const members = Array.isArray(raw.members)
+        ? raw.members
+            .filter((m) => m && typeof m.name === 'string' && m.name.trim())
+            .map((m, idx) => ({
+              id: typeof m.id === 'string' && m.id.trim() ? m.id.trim() : `m-${idx + 1}`,
+              name: m.name.trim(),
+            }))
+        : demo.members;
+
+      const transactions = Array.isArray(raw.transactions)
+        ? raw.transactions
+            .filter((t) => t && Number(t.amount) > 0)
+            .map((t, idx) => ({
+              id: typeof t.id === 'string' && t.id.trim() ? t.id.trim() : `tx-${Date.now()}-${idx}`,
+              type: t.type === 'contribution' ? 'contribution' : 'expense',
+              memberId: typeof t.memberId === 'string' ? t.memberId : members[0]?.id || '',
+              category:
+                typeof t.category === 'string' && CATEGORIES.includes(t.category)
+                  ? t.category
+                  : t.type === 'contribution'
+                  ? 'ចូលថវិកា'
+                  : 'ទូទៅ',
+              note:
+                typeof t.note === 'string' && t.note.trim()
+                  ? t.note.trim()
+                  : t.type === 'contribution'
+                  ? 'ចូលថវិការួម'
+                  : 'ចំណាយទូទៅ',
+              amount: Math.round(Number(t.amount)),
+              date: typeof t.date === 'string' && t.date.trim() ? t.date.trim() : todayISO(),
+              createdAt: Number(t.createdAt) || Date.now() - idx * 60000,
+            }))
+        : demo.transactions;
+
+      return { groupTitle, members, transactions };
+    }
+
+    function loadAppState() {
+      try {
+        const raw = readKey(APP_STORAGE_KEY);
+        if (!raw) {
+          const initial = createDemoState();
+          if (localStorageOk) {
+            writeKey(APP_STORAGE_KEY, JSON.stringify(initial));
+          }
+          return initial;
+        }
+        return sanitizeAppState(JSON.parse(raw));
+      } catch (err) {
+        return createDemoState();
+      }
+    }
+
+    function saveAppState() {
+      return writeKey(APP_STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    function loadTelegramConfig() {
+      try {
+        const raw = readKey(TG_STORAGE_KEY);
+        if (!raw) return { botToken: '', chatId: '', autoNotify: false };
+        const parsed = JSON.parse(raw);
+        return {
+          botToken: typeof parsed.botToken === 'string' ? parsed.botToken.trim() : '',
+          chatId: typeof parsed.chatId === 'string' ? parsed.chatId.trim() : '',
+          autoNotify: Boolean(parsed.autoNotify),
+        };
+      } catch (err) {
+        return { botToken: '', chatId: '', autoNotify: false };
+      }
+    }
+
+    function saveTelegramConfig(cfg) {
+      tgConfig = {
+        botToken: String(cfg.botToken || '').trim(),
+        chatId: String(cfg.chatId || '').trim(),
+        autoNotify: Boolean(cfg.autoNotify),
+      };
+      return writeKey(TG_STORAGE_KEY, JSON.stringify(tgConfig));
+    }
+
+    let appState = { groupTitle: 'កម្មវិធីគ្រប់គ្រងចំណាយរួម', members: [], transactions: [] };
+    let tgConfig = { botToken: '', chatId: '', autoNotify: false };
+    let viewState = {
+      activeTab: 'ALL',
+      entryType: 'contribution',
+      newMemberMode: false,
+      search: '',
+      category: 'ALL',
+    };
+
+    function formatKHR(val) {
+      const n = Number(val) || 0;
+      return `${Math.round(n).toLocaleString('en-US')} ៛`;
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getMemberNameById(id) {
+      const m = appState.members.find((item) => item.id === id);
+      return m ? m.name : 'សមាជិកទូទៅ';
+    }
+
+    function showToast(message, type = 'success', undoAction = null) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const theme =
+        type === 'error'
+          ? 'bg-rose-600 text-white shadow-rose-600/20'
+          : type === 'info'
+          ? 'bg-slate-800 text-white shadow-slate-800/20'
+          : 'bg-emerald-700 text-white shadow-emerald-700/20';
+
+      toast.className = `${theme} px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-medium flex items-center justify-between gap-2.5 pointer-events-auto animate-card`;
+
+      const textSpan = document.createElement('span');
+      textSpan.className = 'leading-snug';
+      textSpan.textContent = message;
+      toast.appendChild(textSpan);
+
+      if (typeof undoAction === 'function') {
+        const undoBtn = document.createElement('button');
+        undoBtn.type = 'button';
+        undoBtn.className = 'px-2.5 py-1 text-xs font-bold bg-white/20 hover:bg-white/30 rounded-lg shrink-0 transition';
+        undoBtn.textContent = 'ត្រឡប់វិញ';
+        undoBtn.addEventListener('click', () => {
+          undoAction();
+          toast.remove();
+        });
+        toast.appendChild(undoBtn);
+      }
+
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-4px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, undoAction ? 4500 : 2800);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      pendingConfirmFn = onConfirm;
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalMessage').textContent = message;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmFn = null;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getPooledTotals() {
+      let totalContributions = 0;
+      let totalExpenses = 0;
+      let contribCount = 0;
+      let expenseCount = 0;
+
+      for (const tx of appState.transactions) {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'contribution') {
+          totalContributions += amt;
+          contribCount += 1;
+        } else {
+          totalExpenses += amt;
+          expenseCount += 1;
+        }
+      }
+
+      const remainingBalance = totalContributions - totalExpenses;
+      return {
+        totalContributions,
+        totalExpenses,
+        remainingBalance,
+        contribCount,
+        expenseCount,
+        transactionCount: appState.transactions.length,
+        memberCount: appState.members.length,
+      };
+    }
+
+    function getMemberStats() {
+      const map = new Map();
+
+      for (const m of appState.members) {
+        map.set(m.id, {
+          id: m.id,
+          name: m.name,
+          isRegistered: true,
+          contributed: 0,
+          spent: 0,
+          remaining: 0,
+          count: 0,
+        });
+      }
+
+      for (const tx of appState.transactions) {
+        const amt = Number(tx.amount) || 0;
+        const mId = tx.memberId || appState.members[0]?.id || 'unassigned';
+        if (!map.has(mId)) {
+          map.set(mId, {
+            id: mId,
+            name: getMemberNameById(mId),
+            isRegistered: appState.members.some((m) => m.id === mId),
+            contributed: 0,
+            spent: 0,
+            remaining: 0,
+            count: 0,
+          });
+        }
+        const row = map.get(mId);
+        if (tx.type === 'contribution') {
+          row.contributed += amt;
+        } else {
+          row.spent += amt;
+        }
+        row.remaining = row.contributed - row.spent;
+        row.count += 1;
+      }
+
+      return Array.from(map.values());
+    }
+
+    function renderAll() {
+      document.getElementById('groupTitleHeading').textContent = appState.groupTitle;
+      renderSummaryCards();
+      populateMemberDropdown();
+      syncEntryTypeUI();
+      syncTabsUI();
+      renderTransactionsList();
+      renderMembersGrid();
+      refreshTelegramReportBox();
+    }
+
+    function renderSummaryCards() {
+      const s = getPooledTotals();
+      document.getElementById('totalContributionsValue').textContent = formatKHR(s.totalContributions);
+      document.getElementById('totalContributionsSub').textContent = `${s.contribCount} លើកចូលរួម`;
+
+      document.getElementById('totalExpensesValue').textContent = formatKHR(s.totalExpenses);
+      document.getElementById('totalExpensesSub').textContent = `${s.expenseCount} លើកចំណាយ`;
+
+      const remEl = document.getElementById('remainingBalanceValue');
+      remEl.textContent = formatKHR(s.remainingBalance);
+      remEl.className = `text-xl sm:text-2xl font-bold mt-1 tabular-nums truncate ${
+        s.remainingBalance < 0 ? 'text-rose-700' : 'text-sky-700'
+      }`;
+      document.getElementById('remainingBalanceSub').textContent =
+        s.remainingBalance < 0 ? 'ចំណាយលើសថវិការួម' : 'ចំនួនចូលរួម − ចំណាយ';
+
+      document.getElementById('transactionCountValue').textContent = `${s.transactionCount} ប្រតិបត្តិការ`;
+      document.getElementById('transactionCountSub').textContent = `${s.memberCount} សមាជិក`;
+    }
+
+    function populateMemberDropdown() {
+      const sel = document.getElementById('entryMemberSelect');
+      const editSel = document.getElementById('editTxMember');
+      const prevVal = sel.value;
+
+      const html =
+        appState.members.length > 0
+          ? appState.members
+              .map((m) => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.name)}</option>`)
+              .join('')
+          : `<option value="">សមាជិកទូទៅ</option>`;
+
+      sel.innerHTML = html;
+      if (prevVal && appState.members.some((m) => m.id === prevVal)) {
+        sel.value = prevVal;
+      }
+      if (editSel) {
+        editSel.innerHTML = html;
+      }
+    }
+
+    function syncEntryTypeUI() {
+      const isContrib = viewState.entryType === 'contribution';
+      const contribBtn = document.getElementById('entryModeContributionBtn');
+      const expenseBtn = document.getElementById('entryModeExpenseBtn');
+      const catSel = document.getElementById('entryCategorySelect');
+      const submitBtn = document.getElementById('quickEntrySubmitBtn');
+
+      if (isContrib) {
+        contribBtn.className =
+          'px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 text-white shadow-2xs transition';
+        expenseBtn.className =
+          'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        catSel.value = 'ចូលថវិកា';
+        submitBtn.className =
+          'w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-2xs transition';
+        submitBtn.textContent = '+ រក្សាទុកការចូលរួម';
+      } else {
+        expenseBtn.className =
+          'px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-600 text-white shadow-2xs transition';
+        contribBtn.className =
+          'px-3 py-1.5 text-xs font-bold rounded-lg text-slate-600 hover:text-slate-900 transition';
+        if (catSel.value === 'ចូលថវិកា') {
+          catSel.value = 'អាហារ';
+        }
+        submitBtn.className =
+          'w-full sm:w-auto px-5 py-2.5 text-sm font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-2xs transition';
+        submitBtn.textContent = '− រក្សាទុកការចំណាយ';
+      }
+
+      const newMemberInput = document.getElementById('entryNewMemberInput');
+      const memberSelect = document.getElementById('entryMemberSelect');
+      const toggleBtn = document.getElementById('toggleNewMemberInputBtn');
+      if (viewState.newMemberMode) {
+        newMemberInput.classList.remove('hidden');
+        memberSelect.classList.add('hidden');
+        toggleBtn.textContent = 'ជ្រើសពីបញ្ជី';
+      } else {
+        newMemberInput.classList.add('hidden');
+        memberSelect.classList.remove('hidden');
+        toggleBtn.textContent = '+ វាយឈ្មោះថ្មី';
+      }
+    }
+
+    function syncTabsUI() {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const active = btn.getAttribute('data-tab') === viewState.activeTab;
+        btn.setAttribute('aria-selected', String(active));
+        btn.className = active
+          ? 'tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl bg-slate-900 text-white transition'
+          : 'tab-btn px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-xl text-slate-600 hover:text-slate-900 transition';
+      });
+
+      const showMembers = viewState.activeTab === 'members';
+      document.getElementById('transactionsSection').classList.toggle('hidden', showMembers);
+      document.getElementById('filterControlsRow').classList.toggle('hidden', showMembers);
+      document.getElementById('membersSection').classList.toggle('hidden', !showMembers);
+
+      const titleEl = document.getElementById('transactionsSectionTitle');
+      if (viewState.activeTab === 'contribution') {
+        titleEl.textContent = 'បញ្ជីចំនួនចូលរួម / ចំណូល';
+      } else if (viewState.activeTab === 'expense') {
+        titleEl.textContent = 'បញ្ជីចំណាយ';
+      } else {
+        titleEl.textContent = 'ប្រតិបត្តិការទាំងអស់';
+      }
+    }
+
+    function getFilteredTransactions() {
+      const q = viewState.search.trim().toLowerCase();
+      return appState.transactions
+        .filter((tx) => {
+          if (viewState.activeTab === 'contribution' && tx.type !== 'contribution') return false;
+          if (viewState.activeTab === 'expense' && tx.type !== 'expense') return false;
+          if (viewState.category !== 'ALL' && tx.category !== viewState.category) return false;
+          if (q) {
+            const noteHit = (tx.note || '').toLowerCase().includes(q);
+            const memberHit = getMemberNameById(tx.memberId).toLowerCase().includes(q);
+            const catHit = (tx.category || '').toLowerCase().includes(q);
+            if (!noteHit && !memberHit && !catHit) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function renderTransactionsList() {
+      if (viewState.activeTab === 'members') return;
+
+      const container = document.getElementById('transactionsListContainer');
+      const subEl = document.getElementById('transactionsSectionSub');
+      const clearBtn = document.getElementById('clearFiltersBtn');
+      const list = getFilteredTransactions();
+
+      const hasFilter = viewState.search.trim() !== '' || viewState.category !== 'ALL';
+      clearBtn.classList.toggle('hidden', !hasFilter);
+      subEl.textContent = `បង្ហាញ ${list.length} ធាតុ • ចុច «កែសម្រួល» ឬ «លុប» បានភ្លាមៗ`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center space-y-1.5">
+            <p class="text-sm font-semibold text-slate-700">មិនមានប្រតិបត្តិការត្រូវនឹងលក្ខខណ្ឌទេ</p>
+            <p class="text-xs text-slate-500">សាកល្បងកត់ចូលរួម ឬចំណាយថ្មីនៅខាងលើ</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list
+        .map((tx) => {
+          const isContrib = tx.type === 'contribution';
+          const badgeCls = isContrib
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80'
+            : 'bg-rose-50 text-rose-700 border-rose-200/80';
+          const amtCls = isContrib ? 'text-emerald-700' : 'text-rose-700';
+          const sign = isContrib ? '+' : '−';
+          const typeText = isContrib ? 'ចូលរួម' : 'ចំណាយ';
+
+          return `
+            <div class="p-4 sm:px-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/70 transition animate-card">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full border ${badgeCls}">
+                    ${typeText}
+                  </span>
+                  <span class="text-xs font-bold text-slate-800">${escapeHTML(getMemberNameById(tx.memberId))}</span>
+                  <span class="px-2 py-0.5 text-[11px] font-medium bg-slate-100 text-slate-600 rounded-md">
+                    ${escapeHTML(tx.category)}
+                  </span>
+                  <span class="text-[11px] text-slate-400 tabular-nums">${escapeHTML(tx.date || todayISO())}</span>
+                </div>
+                <p class="text-sm font-semibold text-slate-900 break-words">${escapeHTML(tx.note)}</p>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-slate-100">
+                <span class="text-base sm:text-lg font-bold tabular-nums ${amtCls}">
+                  ${sign}${formatKHR(tx.amount)}
+                </span>
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    data-edit-tx="${escapeHTML(tx.id)}"
+                    class="edit-tx-btn px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition"
+                  >
+                    កែសម្រួល
+                  </button>
+                  <button
+                    type="button"
+                    data-del-tx="${escapeHTML(tx.id)}"
+                    class="del-tx-btn px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
+                  >
+                    លុប
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.edit-tx-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openEditTxModal(btn.getAttribute('data-edit-tx')));
+      });
+      container.querySelectorAll('.del-tx-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleDeleteTx(btn.getAttribute('data-del-tx')));
+      });
+    }
+
+    function renderMembersGrid() {
+      const grid = document.getElementById('membersCardsGrid');
+      const rows = getMemberStats();
+
+      if (rows.length === 0) {
+        grid.innerHTML = `
+          <div class="md:col-span-2 bg-white rounded-2xl p-8 text-center border border-slate-200/80 text-sm text-slate-500">
+            មិនទាន់មានសមាជិកនៅឡើយទេ។ សូមបន្ថែមសមាជិកនៅខាងលើ។
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = rows
+        .map((m) => {
+          const remCls = m.remaining < 0 ? 'text-rose-700' : 'text-sky-700';
+          return `
+            <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3 animate-card">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-base font-bold text-slate-900">${escapeHTML(m.name)}</h3>
+                  <p class="text-xs text-slate-500">${m.count} ប្រតិបត្តិការ</p>
+                </div>
+                ${
+                  m.isRegistered
+                    ? `
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      data-edit-m="${escapeHTML(m.id)}"
+                      class="edit-m-btn px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
+                    >
+                      កែឈ្មោះ
+                    </button>
+                    <button
+                      type="button"
+                      data-del-m="${escapeHTML(m.id)}"
+                      class="del-m-btn px-3 py-1.5 text-xs font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl transition"
+                    >
+                      លុប
+                    </button>
+                  </div>
+                `
+                    : ''
+                }
+              </div>
+
+              <div class="grid grid-cols-3 gap-2 pt-2.5 border-t border-slate-100 text-center sm:text-left">
+                <div class="bg-emerald-50/70 rounded-xl p-2.5">
+                  <p class="text-[11px] font-medium text-emerald-700">ចូលរួម</p>
+                  <p class="text-xs sm:text-sm font-bold text-emerald-800 tabular-nums mt-0.5">${formatKHR(m.contributed)}</p>
+                </div>
+                <div class="bg-rose-50/70 rounded-xl p-2.5">
+                  <p class="text-[11px] font-medium text-rose-700">ចំណាយ</p>
+                  <p class="text-xs sm:text-sm font-bold text-rose-800 tabular-nums mt-0.5">${formatKHR(m.spent)}</p>
+                </div>
+                <div class="bg-sky-50/70 rounded-xl p-2.5">
+                  <p class="text-[11px] font-medium text-sky-700">នៅសល់</p>
+                  <p class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 ${remCls}">${formatKHR(m.remaining)}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      grid.querySelectorAll('.edit-m-btn').forEach((btn) => {
+        btn.addEventListener('click', () => openEditMemberModal(btn.getAttribute('data-edit-m')));
+      });
+      grid.querySelectorAll('.del-m-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleDeleteMember(btn.getAttribute('data-del-m')));
+      });
+    }
+
+    function resolveOrCreateMember(rawName, selectedId) {
+      const cleanName = String(rawName || '').trim();
+      if (cleanName) {
+        const existing = appState.members.find(
+          (m) => m.name.toLowerCase() === cleanName.toLowerCase()
+        );
+        if (existing) return existing.id;
+        const created = {
+          id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          name: cleanName,
+        };
+        appState.members.push(created);
+        return created.id;
+      }
+
+      if (selectedId && appState.members.some((m) => m.id === selectedId)) {
+        return selectedId;
+      }
+
+      if (appState.members.length > 0) {
+        return appState.members[0].id;
+      }
+
+      const fallbackMember = { id: `m-${Date.now()}`, name: 'សមាជិកទី១' };
+      appState.members.push(fallbackMember);
+      return fallbackMember.id;
+    }
+
+    function addTransactionRecord({ type, memberName, memberId, category, note, amount, date }) {
+      const cleanAmt = Math.round(Number(amount));
+      if (!Number.isFinite(cleanAmt) || cleanAmt <= 0) {
+        showToast('សូមបញ្ចូលចំនួនប្រាក់ (៛) ធំជាង ០', 'error');
+        return null;
+      }
+
+      const txType = type === 'contribution' ? 'contribution' : 'expense';
+      const resolvedMemberId = resolveOrCreateMember(memberName, memberId);
+      const resolvedCategory =
+        category && CATEGORIES.includes(category)
+          ? category
+          : txType === 'contribution'
+          ? 'ចូលថវិកា'
+          : 'ទូទៅ';
+      const resolvedNote =
+        String(note || '').trim() ||
+        (txType === 'contribution' ? 'ចូលថវិការួម' : 'ចំណាយទូទៅ');
+
+      const tx = {
+        id: `tx-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: txType,
+        memberId: resolvedMemberId,
+        category: resolvedCategory,
+        note: resolvedNote,
+        amount: cleanAmt,
+        date: date && date.trim() ? date.trim() : todayISO(),
+        createdAt: Date.now(),
+      };
+
+      appState.transactions.unshift(tx);
+      const persisted = saveAppState();
+      renderAll();
+
+      showToast(
+        txType === 'contribution'
+          ? `បានកត់ចូលរួម ${formatKHR(cleanAmt)} (${getMemberNameById(resolvedMemberId)})${persisted ? '' : ' • បណ្តោះអាសន្ន'}`
+          : `បានកត់ចំណាយ ${formatKHR(cleanAmt)} (${getMemberNameById(resolvedMemberId)})${persisted ? '' : ' • បណ្តោះអាសន្ន'}`
+      );
+
+      if (tgConfig.autoNotify && tgConfig.botToken && tgConfig.chatId) {
+        const prefix = txType === 'contribution' ? '➕ <b>ចូលរួមថ្មី</b>' : '➖ <b>ចំណាយថ្មី</b>';
+        const line = [
+          `${prefix} — ${escapeHTML(appState.groupTitle)}`,
+          `• សមាជិក៖ ${escapeHTML(getMemberNameById(resolvedMemberId))}`,
+          `• ចំនួន៖ <b>${escapeHTML(formatKHR(cleanAmt))}</b>`,
+          `• ប្រភេទ៖ ${escapeHTML(resolvedCategory)}`,
+          `• បរិយាយ៖ ${escapeHTML(resolvedNote)}`,
+          `• នៅសល់សរុប៖ <b>${escapeHTML(formatKHR(getPooledTotals().remainingBalance))}</b>`,
+        ].join('\n');
+        sendTelegramMessage(line, { silentSuccess: true });
+      }
+
+      return tx;
+    }
+
+    function handleQuickEntrySubmit(e) {
+      e.preventDefault();
+      const amountVal = Number(document.getElementById('entryAmountInput').value);
+      const typedMember = viewState.newMemberMode
+        ? document.getElementById('entryNewMemberInput').value
+        : '';
+      const selectedMemberId = document.getElementById('entryMemberSelect').value;
+      const categoryVal = document.getElementById('entryCategorySelect').value;
+      const noteVal = document.getElementById('entryNoteInput').value;
+      const dateVal = document.getElementById('entryDateInput').value;
+
+      const created = addTransactionRecord({
+        type: viewState.entryType,
+        memberName: typedMember,
+        memberId: selectedMemberId,
+        category: categoryVal,
+        note: noteVal,
+        amount: amountVal,
+        date: dateVal,
+      });
+
+      if (created) {
+        document.getElementById('entryAmountInput').value = '';
+        document.getElementById('entryNoteInput').value = '';
+        document.getElementById('entryNewMemberInput').value = '';
+      }
+    }
+
+    function openEditTxModal(txId) {
+      const tx = appState.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      populateMemberDropdown();
+      document.getElementById('editTxId').value = tx.id;
+      document.getElementById('editTxType').value = tx.type;
+      document.getElementById('editTxMember').value = tx.memberId || appState.members[0]?.id || '';
+      document.getElementById('editTxCategory').value = CATEGORIES.includes(tx.category)
+        ? tx.category
+        : tx.type === 'contribution'
+        ? 'ចូលថវិកា'
+        : 'ទូទៅ';
+      document.getElementById('editTxDate').value = tx.date || todayISO();
+      document.getElementById('editTxNote').value = tx.note || '';
+      document.getElementById('editTxAmount').value = tx.amount;
+
+      const modal = document.getElementById('editTxModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditTxModal() {
+      const modal = document.getElementById('editTxModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleEditTxSubmit(e) {
+      e.preventDefault();
+      const txId = document.getElementById('editTxId').value;
+      const tx = appState.transactions.find((t) => t.id === txId);
+      if (!tx) return;
+
+      const nextAmt = Math.round(Number(document.getElementById('editTxAmount').value));
+      if (!Number.isFinite(nextAmt) || nextAmt <= 0) {
+        showToast('ចំនួនប្រាក់ (៛) ត្រូវតែធំជាង ០', 'error');
+        return;
+      }
+
+      const nextType =
+        document.getElementById('editTxType').value === 'contribution' ? 'contribution' : 'expense';
+      tx.type = nextType;
+      tx.memberId = document.getElementById('editTxMember').value;
+      tx.category = document.getElementById('editTxCategory').value;
+      tx.date = document.getElementById('editTxDate').value || todayISO();
+      tx.note =
+        document.getElementById('editTxNote').value.trim() ||
+        (nextType === 'contribution' ? 'ចូលថវិការួម' : 'ចំណាយទូទៅ');
+      tx.amount = nextAmt;
+
+      saveAppState();
+      renderAll();
+      closeEditTxModal();
+      showToast('បានរក្សាទុកការកែប្រែប្រតិបត្តិការ');
+    }
+
+    function handleDeleteTx(txId) {
+      const idx = appState.transactions.findIndex((t) => t.id === txId);
+      if (idx === -1) return;
+
+      const removed = appState.transactions[idx];
+      lastDeletedSnapshot = { tx: removed, index: idx };
+      appState.transactions.splice(idx, 1);
+      saveAppState();
+      renderAll();
+
+      showToast(`បានលុប "${removed.note}" (${formatKHR(removed.amount)})`, 'info', () => {
+        if (!lastDeletedSnapshot) return;
+        const restoreIdx = Math.min(lastDeletedSnapshot.index, appState.transactions.length);
+        appState.transactions.splice(restoreIdx, 0, lastDeletedSnapshot.tx);
+        lastDeletedSnapshot = null;
+        saveAppState();
+        renderAll();
+        showToast('បានស្តារប្រតិបត្តិការត្រឡប់វិញ');
+      });
+    }
+
+    function handleAddMemberSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('addMemberNameInput');
+      const name = input.value.trim();
+      if (!name) {
+        showToast('សូមបញ្ចូលឈ្មោះសមាជិក', 'error');
+        input.focus();
+        return;
+      }
+      appState.members.push({
+        id: `m-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        name,
+      });
+      input.value = '';
+      saveAppState();
+      renderAll();
+      showToast(`បានបន្ថែមសមាជិក "${name}"`);
+    }
+
+    function openEditMemberModal(memberId) {
+      const m = appState.members.find((item) => item.id === memberId);
+      if (!m) return;
+      document.getElementById('editMemberId').value = m.id;
+      document.getElementById('editMemberNameInput').value = m.name;
+      const modal = document.getElementById('editMemberModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEditMemberModal() {
+      const modal = document.getElementById('editMemberModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleEditMemberSubmit(e) {
+      e.preventDefault();
+      const memberId = document.getElementById('editMemberId').value;
+      const nextName = document.getElementById('editMemberNameInput').value.trim();
+      if (!nextName) {
+        showToast('ឈ្មោះសមាជិកមិនអាចទទេបានទេ', 'error');
+        return;
+      }
+      const m = appState.members.find((item) => item.id === memberId);
+      if (!m) return;
+      m.name = nextName;
+      saveAppState();
+      renderAll();
+      closeEditMemberModal();
+      showToast(`បានកែឈ្មោះទៅជា "${nextName}"`);
+    }
+
+    function handleDeleteMember(memberId) {
+      const m = appState.members.find((item) => item.id === memberId);
+      if (!m) return;
+
+      openConfirmModal(
+        'លុបសមាជិក',
+        `តើអ្នកចង់លុបសមាជិក "${m.name}" ចេញពីបញ្ជីមែនទេ?`,
+        () => {
+          appState.members = appState.members.filter((item) => item.id !== memberId);
+          saveAppState();
+          renderAll();
+          showToast(`បានលុបសមាជិក "${m.name}"`, 'info');
+        }
+      );
+    }
+
+    const KHMER_DIGITS = {
+      '០': '0',
+      '១': '1',
+      '២': '2',
+      '៣': '3',
+      '៤': '4',
+      '៥': '5',
+      '៦': '6',
+      '៧': '7',
+      '៨': '8',
+      '៩': '9',
+    };
+
+    const KHMER_WORDS = {
+      សូន្យ: 0,
+      មួយ: 1,
+      ពីរ: 2,
+      បី: 3,
+      បួន: 4,
+      ប្រាំ: 5,
+      ប្រាំមួយ: 6,
+      ប្រាំពីរ: 7,
+      ប្រាំបី: 8,
+      ប្រាំបួន: 9,
+      ដប់: 10,
+      ម្ភៃ: 20,
+      សាមសិប: 30,
+      សែសិប: 40,
+      ហាសិប: 50,
+      ហុកសិប: 60,
+      ចិតសិប: 70,
+      ប៉ែតសិប: 80,
+      កៅសិប: 90,
+      រយ: 100,
+      ពាន់: 1000,
+      ម៉ឺន: 10000,
+      សែន: 100000,
+      លាន: 1000000,
+    };
+
+    function normalizeKhmerDigits(text) {
+      return String(text || '').replace(/[០-៩]/g, (ch) => KHMER_DIGITS[ch] ?? ch);
+    }
+
+    function extractAmountKHR(rawText) {
+      const normalized = normalizeKhmerDigits(rawText).toLowerCase();
+      const numMultRegex = /(\d+(?:[.,]\d+)?)\s*(លាន|សែន|ម៉ឺន|ពាន់|រយ|k|m)?/gi;
+      let match;
+      let bestAmount = 0;
+
+      while ((match = numMultRegex.exec(normalized)) !== null) {
+        const baseNum = parseFloat(match[1].replace(/,/g, ''));
+        if (!Number.isFinite(baseNum) || baseNum <= 0) continue;
+        const unit = (match[2] || '').toLowerCase();
+        let multiplier = 1;
+        if (unit === 'លាន' || unit === 'm') multiplier = 1000000;
+        else if (unit === 'សែន') multiplier = 100000;
+        else if (unit === 'ម៉ឺន') multiplier = 10000;
+        else if (unit === 'ពាន់' || unit === 'k') multiplier = 1000;
+        else if (unit === 'រយ') multiplier = 100;
+
+        const computed = Math.round(baseNum * multiplier);
+        if (computed > bestAmount) {
+          bestAmount = computed;
+        }
+      }
+
+      if (bestAmount > 0) return bestAmount;
+
+      let running = 0;
+      let current = 0;
+      const tokens = normalized.split(/[\s,៛]+/).filter(Boolean);
+      for (const tok of tokens) {
+        if (Object.prototype.hasOwnProperty.call(KHMER_WORDS, tok)) {
+          const val = KHMER_WORDS[tok];
+          if (val >= 100) {
+            current = (current || 1) * val;
+            if (val >= 10000) {
+              running += current;
+              current = 0;
+            }
+          } else {
+            current += val;
+          }
+        } else if (current > 0) {
+          running += current;
+          current = 0;
+        }
+      }
+      running += current;
+      return running > 0 ? running : 0;
+    }
+
+    function parseVoiceOrTextInput(utterance) {
+      const text = String(utterance || '').trim();
+      const lower = normalizeKhmerDigits(text).toLowerCase();
+
+      const contribKeywords = ['ចូលរួម', 'ចូល', 'ចំណូល', 'contribute', 'contribution', 'income', 'deposit', 'add fund'];
+      const expenseKeywords = ['ចំណាយ', 'ចាយ', 'ទិញ', 'បង់', 'expense', 'spent', 'spend', 'pay', 'bought'];
+
+      let detectedType = viewState.entryType;
+      const hasContrib = contribKeywords.some((kw) => lower.includes(kw));
+      const hasExpense = expenseKeywords.some((kw) => lower.includes(kw));
+
+      if (hasExpense && !hasContrib) {
+        detectedType = 'expense';
+      } else if (hasContrib && !hasExpense) {
+        detectedType = 'contribution';
+      } else if (hasContrib && hasExpense) {
+        detectedType =
+          lower.indexOf('ចំណាយ') > lower.indexOf('ចូលរួម') ? 'expense' : 'contribution';
+      }
+
+      let detectedMember = appState.members[0]?.name || 'សុខា';
+      const matchedMember = appState.members.find((m) =>
+        lower.includes(m.name.toLowerCase())
+      );
+      if (matchedMember) {
+        detectedMember = matchedMember.name;
+      } else {
+        const leadingWord = text.split(/\s+/)[0];
+        if (
+          leadingWord &&
+          leadingWord.length <= 24 &&
+          !/^\d+$/.test(normalizeKhmerDigits(leadingWord)) &&
+          !contribKeywords.includes(leadingWord.toLowerCase()) &&
+          !expenseKeywords.includes(leadingWord.toLowerCase())
+        ) {
+          detectedMember = leadingWord;
+        }
+      }
+
+      const detectedAmount = extractAmountKHR(text);
+
+      let noteCandidate = normalizeKhmerDigits(text)
+        .replace(/(\d+(?:[.,]\d+)?)\s*(លាន|សែន|ម៉ឺន|ពាន់|រយ|k|m|៛|KHR)?/gi, ' ')
+        .replace(/(ចូលរួម|ចំណូល|ចំណាយ|contribute|contribution|expense|spent|spend)/gi, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!noteCandidate) {
+        noteCandidate = detectedType === 'contribution' ? 'ចូលថវិកា (Voice)' : 'ចំណាយ (Voice)';
+      }
+
+      return {
+        type: detectedType,
+        memberName: detectedMember,
+        amount: detectedAmount,
+        note: noteCandidate,
+      };
+    }
+
+    function applyParsedToPreview(parsed) {
+      document.getElementById('voiceParsedType').value = parsed.type;
+      document.getElementById('voiceParsedMember').value = parsed.memberName;
+      document.getElementById('voiceParsedAmount').value = parsed.amount > 0 ? parsed.amount : '';
+      document.getElementById('voiceParsedNote').value = parsed.note;
+    }
+
+    let recognitionInstance = null;
+    let isRecordingVoice = false;
+
+    function initSpeechRecognition() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const hintEl = document.getElementById('voiceCapabilityHint');
+      if (!SpeechRec) {
+        if (hintEl) {
+          hintEl.textContent =
+            'Browser នេះមិនគាំទ្រ Web Speech API ទេ — អ្នកអាចវាយ/បិទភ្ជាប់អត្ថបទខាងក្រោមដើម្បីវិភាគបានភ្លាមៗ';
+        }
+        return null;
+      }
+
+      const rec = new SpeechRec();
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+
+      rec.onstart = () => {
+        isRecordingVoice = true;
+        const btn = document.getElementById('voiceRecordBtn');
+        btn.classList.add('voice-listening', 'bg-rose-600');
+        btn.classList.remove('bg-indigo-600');
+        document.getElementById('voiceRecordBtnText').textContent = 'កំពុងស្តាប់... (ចុចបញ្ឈប់)';
+        document.getElementById('voiceStatusLabel').textContent = 'កំពុងថតសំឡេង... សូមនិយាយច្បាស់ៗ';
+      };
+
+      rec.onresult = (event) => {
+        let transcript = '';
+        for (let i = 0; i < event.results.length; i += 1) {
+          transcript += event.results[i][0].transcript;
+        }
+        const transcriptBox = document.getElementById('voiceTranscriptInput');
+        transcriptBox.value = transcript.trim();
+        applyParsedToPreview(parseVoiceOrTextInput(transcript));
+      };
+
+      rec.onerror = (event) => {
+        isRecordingVoice = false;
+        resetVoiceButtonUI();
+        const reason = event && event.error ? event.error : 'unknown';
+        document.getElementById('voiceStatusLabel').textContent =
+          'មិនអាចប្រើមីក្រូហ្វូនបាន — អាចវាយអត្ថបទវិភាគជំនួសបាន';
+        showToast(`បញ្ហាសំឡេង (${reason})៖ អាចវាយអត្ថបទក្នុងប្រអប់ដើម្បីវិភាគបាន`, 'info');
+      };
+
+      rec.onend = () => {
+        isRecordingVoice = false;
+        resetVoiceButtonUI();
+        const currentText = document.getElementById('voiceTranscriptInput').value.trim();
+        if (currentText) {
+          applyParsedToPreview(parseVoiceOrTextInput(currentText));
+          document.getElementById('voiceStatusLabel').textContent = 'បានវិភាគសំឡេងរួចរាល់ — ពិនិត្យមុនរក្សាទុក';
+        } else {
+          document.getElementById('voiceStatusLabel').textContent = 'បានបញ្ឈប់ការស្តាប់';
+        }
+      };
+
+      return rec;
+    }
+
+    function resetVoiceButtonUI() {
+      const btn = document.getElementById('voiceRecordBtn');
+      if (!btn) return;
+      btn.classList.remove('voice-listening', 'bg-rose-600');
+      btn.classList.add('bg-indigo-600');
+      document.getElementById('voiceRecordBtnText').textContent = 'ចាប់ផ្តើមនិយាយ';
+    }
+
+    function toggleVoiceRecording() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        const txt = document.getElementById('voiceTranscriptInput').value.trim();
+        if (txt) {
+          applyParsedToPreview(parseVoiceOrTextInput(txt));
+          showToast('បានវិភាគអត្ថបទរួចរាល់');
+        } else {
+          document.getElementById('voiceTranscriptInput').focus();
+          showToast('Browser មិនគាំទ្រសំឡេង — សូមវាយអត្ថបទក្នុងប្រអប់រួចចុចវិភាគ', 'info');
+        }
+        return;
+      }
+
+      if (!recognitionInstance) {
+        recognitionInstance = initSpeechRecognition();
+      }
+      if (!recognitionInstance) return;
+
+      if (isRecordingVoice) {
+        try {
+          recognitionInstance.stop();
+        } catch (err) {
+          isRecordingVoice = false;
+          resetVoiceButtonUI();
+        }
+        return;
+      }
+
+      recognitionInstance.lang = document.getElementById('voiceLangSelect').value || 'km-KH';
+      try {
+        recognitionInstance.start();
+      } catch (err) {
+        isRecordingVoice = false;
+        resetVoiceButtonUI();
+        showToast('មិនអាចចាប់ផ្តើមមីក្រូហ្វូនបានទេ សូមសាកល្បងម្តងទៀត', 'error');
+      }
+    }
+
+    function buildKhmerSummaryText() {
+      const s = getPooledTotals();
+      const memberLines = getMemberStats()
+        .map(
+          (m) =>
+            `• ${m.name}៖ ចូលរួម ${formatKHR(m.contributed)} | ចំណាយ ${formatKHR(m.spent)} | នៅសល់ ${formatKHR(m.remaining)}`
+        )
+        .join('\n');
+
+      return [
+        `📊 របាយការណ៍ថវិការួម — ${appState.groupTitle}`,
+        `📅 កាលបរិច្ឆេទ៖ ${todayISO()}`,
+        `──────────────────────`,
+        `✅ ចំនួនចូលរួមសរុប៖ ${formatKHR(s.totalContributions)}`,
+        `❌ ចំណាយសរុប៖ ${formatKHR(s.totalExpenses)}`,
+        `💰 នៅសល់សរុប៖ ${formatKHR(s.remainingBalance)}`,
+        `📝 ប្រតិបត្តិការសរុប៖ ${s.transactionCount} លើក (${s.memberCount} សមាជិក)`,
+        memberLines ? `──────────────────────\n${memberLines}` : '',
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+
+    function refreshTelegramReportBox() {
+      const ta = document.getElementById('tgSummaryPreview');
+      if (ta && document.activeElement !== ta) {
+        ta.value = buildKhmerSummaryText();
+      }
+    }
+
+    const TG_OFFSET_KEY = 'khmer_shared_expense_tg_offset_v1';
+    const TG_AUTO_POLL_KEY = 'khmer_shared_expense_tg_auto_poll_v1';
+    const TG_POLL_SEC_KEY = 'khmer_shared_expense_tg_poll_sec_v1';
+    const TG_AUTO_REPLY_KEY = 'khmer_shared_expense_tg_auto_reply_v1';
+
+    let tgLastUpdateId = Number(readKey(TG_OFFSET_KEY) || 0) || 0;
+    let tgAutoImport = readKey('khmer_shared_expense_tg_auto_import_v1') === '1';
+    let tgAutoPoll = readKey(TG_AUTO_POLL_KEY) === '1';
+    let tgPollSec = Number(readKey(TG_POLL_SEC_KEY) || 20) || 20;
+    let tgAutoReplyCmd = readKey(TG_AUTO_REPLY_KEY) !== '0';
+    let tgInboxMessages = [];
+    let tgPollTimer = null;
+    let tgIsPollingNow = false;
+
+    function setTgOffset(nextOffset) {
+      tgLastUpdateId = Number(nextOffset) || 0;
+      writeKey(TG_OFFSET_KEY, String(tgLastUpdateId));
+    }
+
+    function renderTgInbox() {
+      const listEl = document.getElementById('tgInboxList');
+      const statusEl = document.getElementById('tgInboxStatus');
+      if (!listEl) return;
+
+      if (tgInboxMessages.length === 0) {
+        listEl.innerHTML = '<p class="text-[11px] text-slate-400">មិនទាន់មានសារទាញយកនៅឡើយទេ។</p>';
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = `បានទាញ ${tgInboxMessages.length} សារថ្មី • ចុច «បញ្ចូល» ដើម្បីកត់ចូលប្រតិបត្តិការ`;
+      }
+
+      listEl.innerHTML = tgInboxMessages
+        .map((item, idx) => {
+          const badge =
+            item.parsed.type === 'contribution'
+              ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">+ ចូលរួម</span>'
+              : '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-800">− ចំណាយ</span>';
+          const amtText =
+            item.parsed.amount > 0 ? formatKHR(item.parsed.amount) : 'មិនឃើញចំនួនប្រាក់';
+
+          return `
+            <div class="p-2 rounded-lg bg-white border border-slate-200 flex items-center justify-between gap-2">
+              <div class="min-w-0 space-y-0.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-bold text-slate-800">${escapeHTML(item.sender)}</span>
+                  ${badge}
+                  <span class="font-bold tabular-nums text-slate-900">${escapeHTML(amtText)}</span>
+                  ${
+                    item.imported
+                      ? '<span class="text-[10px] font-semibold text-emerald-700">• បានបញ្ចូលរួច</span>'
+                      : ''
+                  }
+                </div>
+                <p class="text-[11px] text-slate-600 truncate">${escapeHTML(item.text)}</p>
+              </div>
+              <button
+                type="button"
+                data-tg-idx="${idx}"
+                class="tg-import-row-btn px-2.5 py-1 text-[11px] font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shrink-0 transition"
+              >
+                ${item.imported ? 'បញ្ចូលម្តងទៀត' : 'បញ្ចូល'}
+              </button>
+            </div>
+          `;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.tg-import-row-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-tg-idx'));
+          const msgObj = tgInboxMessages[i];
+          if (!msgObj) return;
+          if (!msgObj.parsed.amount || msgObj.parsed.amount <= 0) {
+            showToast('សារនេះមិនមានចំនួនប្រាក់ (៛) ច្បាស់លាស់ទេ', 'error');
+            return;
+          }
+          addTransactionRecord({
+            type: msgObj.parsed.type,
+            memberName: msgObj.parsed.memberName || msgObj.sender,
+            category: msgObj.parsed.type === 'contribution' ? 'ចូលថវិកា' : 'ទូទៅ',
+            note: `${msgObj.parsed.note} (Telegram)`,
+            amount: msgObj.parsed.amount,
+            date: todayISO(),
+          });
+          msgObj.imported = true;
+          renderTgInbox();
+        });
+      });
+    }
+
+    async function fetchTelegramChatUpdates(options = {}) {
+      const token = document.getElementById('tgBotTokenInput').value.trim() || tgConfig.botToken;
+      const filterChatId = document.getElementById('tgGroupChatIdInput').value.trim() || tgConfig.chatId;
+      const statusEl = document.getElementById('tgInboxStatus');
+
+      if (!token) {
+        showToast('សូមបញ្ចូល Bot Token ជាមុនសិន', 'error');
+        return;
+      }
+
+      if (statusEl) statusEl.textContent = 'កំពុងទាញសារពី Telegram...';
+
+      const url = `https://api.telegram.org/bot${encodeURIComponent(token)}/getUpdates?offset=${encodeURIComponent(
+        tgLastUpdateId + 1
+      )}&limit=30&timeout=0`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const errDesc = data && data.description ? data.description : `HTTP ${res.status}`;
+          if (statusEl) statusEl.textContent = `បរាជ័យ៖ ${errDesc}`;
+          showToast(`ទាញសារពី Telegram បរាជ័យ៖ ${errDesc}`, 'error');
+          return;
+        }
+
+        const updates = Array.isArray(data.result) ? data.result : [];
+        let maxId = tgLastUpdateId;
+        const incoming = [];
+
+        for (const upd of updates) {
+          if (typeof upd.update_id === 'number' && upd.update_id > maxId) {
+            maxId = upd.update_id;
+          }
+          const msg = upd.message || upd.channel_post || upd.edited_message;
+          if (!msg || typeof msg.text !== 'string' || !msg.text.trim()) continue;
+          const chatIdStr = msg.chat && msg.chat.id !== undefined ? String(msg.chat.id) : '';
+          if (filterChatId && chatIdStr && chatIdStr !== filterChatId) continue;
+
+          const fromObj = msg.from || {};
+          const senderName =
+            [fromObj.first_name, fromObj.last_name].filter(Boolean).join(' ').trim() ||
+            fromObj.username ||
+            'សមាជិក Telegram';
+          const text = msg.text.trim();
+          const parsed = parseVoiceOrTextInput(text);
+          if (!appState.members.some((m) => m.name.toLowerCase() === parsed.memberName.toLowerCase())) {
+            parsed.memberName = senderName;
+          }
+
+          incoming.push({
+            updateId: upd.update_id,
+            sender: senderName,
+            text,
+            parsed,
+            imported: false,
+          });
+        }
+
+        if (maxId > tgLastUpdateId) {
+          setTgOffset(maxId);
+        }
+
+        if (incoming.length === 0) {
+          if (statusEl) statusEl.textContent = 'មិនមានសារថ្មីបន្ថែមទេ';
+          if (!options.silentEmpty) showToast('មិនមានសារថ្មីពី Telegram Chat ទេ', 'info');
+          return;
+        }
+
+        let autoAddedCount = 0;
+        for (const row of incoming) {
+          if (tgAutoImport && row.parsed.amount > 0) {
+            addTransactionRecord({
+              type: row.parsed.type,
+              memberName: row.parsed.memberName || row.sender,
+              category: row.parsed.type === 'contribution' ? 'ចូលថវិកា' : 'ទូទៅ',
+              note: `${row.parsed.note} (Telegram)`,
+              amount: row.parsed.amount,
+              date: todayISO(),
+            });
+            row.imported = true;
+            autoAddedCount += 1;
+          }
+        }
+
+        for (const row of incoming) {
+          const lowerCmd = row.text.trim().toLowerCase();
+          if (
+            tgAutoReplyCmd &&
+            (lowerCmd === '/summary' ||
+              lowerCmd === '/balance' ||
+              lowerCmd.startsWith('/summary@') ||
+              lowerCmd.startsWith('/balance@'))
+          ) {
+            const targetChat = filterChatId || tgConfig.chatId;
+            if (targetChat) {
+              const prevChat = tgConfig.chatId;
+              tgConfig.chatId = targetChat;
+              await sendTelegramMessage(escapeHTML(buildKhmerSummaryText()), {
+                silentSuccess: true,
+              });
+              tgConfig.chatId = prevChat;
+            }
+          }
+        }
+
+        tgInboxMessages = [...incoming.reverse(), ...tgInboxMessages].slice(0, 30);
+        renderTgInbox();
+
+        if (!options.silentEmpty) {
+          showToast(
+            autoAddedCount > 0
+              ? `បានទាញ និងបញ្ចូលស្វ័យប្រវត្តិ ${autoAddedCount} ប្រតិបត្តិការពី Telegram`
+              : `បានទាញសារថ្មី ${incoming.length} សារពី Telegram`
+          );
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'មិនអាចភ្ជាប់ getUpdates បាន (ពិនិត្យ Bot Token / Webhook / CORS)';
+        }
+        if (!options.silentEmpty) {
+          showToast('មិនអាចទាញសារពី Telegram បានទេ', 'error');
+        }
+      } finally {
+        tgIsPollingNow = false;
+      }
+    }
+
+    function updatePollBadge(text, active = false) {
+      const badge = document.getElementById('tgPollCountdownBadge');
+      if (!badge) return;
+      badge.textContent = text;
+      badge.className = active
+        ? 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800'
+        : 'px-2 py-0.5 text-[10px] font-bold rounded-full bg-slate-200 text-slate-700';
+    }
+
+    function restartTelegramAutoPoll() {
+      if (tgPollTimer) {
+        clearInterval(tgPollTimer);
+        tgPollTimer = null;
+      }
+      if (!tgAutoPoll) {
+        updatePollBadge('បិទ Auto-Poll', false);
+        return;
+      }
+      updatePollBadge(`Auto-Poll រៀងរាល់ ${tgPollSec}s`, true);
+      tgPollTimer = setInterval(async () => {
+        if (tgIsPollingNow || document.hidden) return;
+        tgIsPollingNow = true;
+        await fetchTelegramChatUpdates({ silentEmpty: true });
+      }, tgPollSec * 1000);
+    }
+
+    async function sendTelegramMessage(htmlOrPlainText, options = {}) {
+      const token = document.getElementById('tgBotTokenInput').value.trim() || tgConfig.botToken;
+      const chatId = document.getElementById('tgGroupChatIdInput').value.trim() || tgConfig.chatId;
+
+      if (!token || !chatId) {
+        showToast('សូមបញ្ចូល Bot Token និង Group Chat ID ជាមុនសិន', 'error');
+        return false;
+      }
+
+      const endpoint = `https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`;
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chat_id: chatId,
+            text: htmlOrPlainText,
+            parse_mode: 'HTML',
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          const errDesc = data && data.description ? data.description : `HTTP ${res.status}`;
+          showToast(`ផ្ញើទៅ Telegram បរាជ័យ៖ ${errDesc}`, 'error');
+          return false;
+        }
+        if (!options.silentSuccess) {
+          showToast(options.successMsg || 'បានផ្ញើសារទៅកាន់ក្រុម Telegram ដោយជោគជ័យ');
+        }
+        return true;
+      } catch (err) {
+        showToast('មិនអាចភ្ជាប់ទៅ Telegram API បានទេ សូមពិនិត្យអ៊ីនធឺណិត ឬ Token/Chat ID', 'error');
+        return false;
+      }
+    }
+
+    function copyTextToClipboard(text) {
+      const value = String(text || '');
+      if (!value) return;
+      try {
+        const helper = document.createElement('textarea');
+        helper.value = value;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        helper.remove();
+        showToast('បានចម្លងសាររបាយការណ៍រួចរាល់');
+      } catch (err) {
+        showToast('មិនអាចចម្លងសារបានទេ', 'error');
+      }
+    }
+
+    function handleExportJSON() {
+      try {
+        const payload = {
+          app: 'khmer-shared-expense-pooled',
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          ...appState,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], {
+          type: 'application/json;charset=utf-8',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `shared-expense-khr-${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('បាននាំចេញឯកសារ JSON រួចរាល់');
+      } catch (err) {
+        showToast('មិនអាចនាំចេញឯកសារ JSON បានទេ', 'error');
+      }
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ''));
+          appState = sanitizeAppState(parsed);
+          saveAppState();
+          renderAll();
+          showToast('បាននាំចូលទិន្នន័យ JSON ដោយជោគជ័យ');
+        } catch (err) {
+          showToast('ឯកសារ JSON មិនត្រឹមត្រូវ', 'error');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
+      e.target.value = '';
+    }
+
+    function handleResetDemo() {
+      openConfirmModal(
+        'កំណត់ទិន្នន័យគំរូឡើងវិញ',
+        'ទិន្នន័យបច្ចុប្បន្ននឹងត្រូវជំនួសដោយទិន្នន័យគំរូដើម។ តើអ្នកចង់បន្តមែនទេ?',
+        () => {
+          appState = createDemoState();
+          viewState.search = '';
+          viewState.category = 'ALL';
+          document.getElementById('searchTxInput').value = '';
+          document.getElementById('filterCategorySelect').value = 'ALL';
+          saveAppState();
+          renderAll();
+          showToast('បានកំណត់ទិន្នន័យគំរូឡើងវិញរួចរាល់');
+        }
+      );
+    }
+
+    function bindAllEvents() {
+      document.getElementById('entryDateInput').value = todayISO();
+
+      document.getElementById('bannerExportBtn').addEventListener('click', handleExportJSON);
+
+      document.getElementById('topJumpContribBtn').addEventListener('click', () => {
+        viewState.entryType = 'contribution';
+        syncEntryTypeUI();
+        document.getElementById('entryAmountInput').focus();
+      });
+      document.getElementById('topJumpExpenseBtn').addEventListener('click', () => {
+        viewState.entryType = 'expense';
+        syncEntryTypeUI();
+        document.getElementById('entryAmountInput').focus();
+      });
+
+      document.getElementById('entryModeContributionBtn').addEventListener('click', () => {
+        viewState.entryType = 'contribution';
+        syncEntryTypeUI();
+      });
+      document.getElementById('entryModeExpenseBtn').addEventListener('click', () => {
+        viewState.entryType = 'expense';
+        syncEntryTypeUI();
+      });
+
+      document.getElementById('toggleNewMemberInputBtn').addEventListener('click', () => {
+        viewState.newMemberMode = !viewState.newMemberMode;
+        syncEntryTypeUI();
+      });
+
+      document.querySelectorAll('.amt-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const addAmt = Number(chip.getAttribute('data-chip-amount')) || 0;
+          const inp = document.getElementById('entryAmountInput');
+          inp.value = (Number(inp.value) || 0) + addAmt;
+        });
+      });
+
+      document.getElementById('quickEntryForm').addEventListener('submit', handleQuickEntrySubmit);
+
+      document.getElementById('voiceRecordBtn').addEventListener('click', toggleVoiceRecording);
+      document.getElementById('parseVoiceTextBtn').addEventListener('click', () => {
+        const raw = document.getElementById('voiceTranscriptInput').value;
+        applyParsedToPreview(parseVoiceOrTextInput(raw));
+        showToast('បានវិភាគអត្ថបទរួចរាល់');
+      });
+      document.getElementById('voiceTranscriptInput').addEventListener('input', (e) => {
+        applyParsedToPreview(parseVoiceOrTextInput(e.target.value));
+      });
+      document.getElementById('voiceSaveEntryBtn').addEventListener('click', () => {
+        const parsedType = document.getElementById('voiceParsedType').value;
+        const parsedMember = document.getElementById('voiceParsedMember').value;
+        const parsedAmount = Number(document.getElementById('voiceParsedAmount').value);
+        const parsedNote = document.getElementById('voiceParsedNote').value;
+
+        const created = addTransactionRecord({
+          type: parsedType,
+          memberName: parsedMember,
+          category: parsedType === 'contribution' ? 'ចូលថវិកា' : 'ទូទៅ',
+          note: parsedNote,
+          amount: parsedAmount,
+          date: todayISO(),
+        });
+
+        if (created) {
+          document.getElementById('voiceTranscriptInput').value = '';
+          document.getElementById('voiceParsedAmount').value = '';
+          document.getElementById('voiceParsedNote').value = '';
+          document.getElementById('voiceStatusLabel').textContent = 'បានរក្សាទុកពី Voice / អត្ថបទ';
+        }
+      });
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          viewState.activeTab = btn.getAttribute('data-tab') || 'ALL';
+          syncTabsUI();
+          renderTransactionsList();
+          renderMembersGrid();
+        });
+      });
+
+      document.getElementById('searchTxInput').addEventListener('input', (e) => {
+        viewState.search = e.target.value;
+        renderTransactionsList();
+      });
+      document.getElementById('filterCategorySelect').addEventListener('change', (e) => {
+        viewState.category = e.target.value;
+        renderTransactionsList();
+      });
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        viewState.search = '';
+        viewState.category = 'ALL';
+        document.getElementById('searchTxInput').value = '';
+        document.getElementById('filterCategorySelect').value = 'ALL';
+        renderTransactionsList();
+      });
+
+      document.getElementById('addMemberForm').addEventListener('submit', handleAddMemberSubmit);
+      document.getElementById('closeEditMemberModalBtn').addEventListener('click', closeEditMemberModal);
+      document.getElementById('cancelEditMemberBtn').addEventListener('click', closeEditMemberModal);
+      document.getElementById('editMemberModal').addEventListener('click', (e) => {
+        if (e.target.id === 'editMemberModal') closeEditMemberModal();
+      });
+      document.getElementById('editMemberForm').addEventListener('submit', handleEditMemberSubmit);
+
+      document.getElementById('closeEditTxModalBtn').addEventListener('click', closeEditTxModal);
+      document.getElementById('cancelEditTxBtn').addEventListener('click', closeEditTxModal);
+      document.getElementById('editTxModal').addEventListener('click', (e) => {
+        if (e.target.id === 'editTxModal') closeEditTxModal();
+      });
+      document.getElementById('editTxForm').addEventListener('submit', handleEditTxSubmit);
+
+      const titleModal = document.getElementById('groupTitleModal');
+      const closeTitleModal = () => {
+        titleModal.classList.add('hidden');
+        titleModal.classList.remove('flex');
+      };
+      document.getElementById('openGroupTitleBtn').addEventListener('click', () => {
+        document.getElementById('groupTitleInput').value = appState.groupTitle;
+        titleModal.classList.remove('hidden');
+        titleModal.classList.add('flex');
+      });
+      document.getElementById('closeGroupTitleModalBtn').addEventListener('click', closeTitleModal);
+      document.getElementById('cancelGroupTitleBtn').addEventListener('click', closeTitleModal);
+      titleModal.addEventListener('click', (e) => {
+        if (e.target.id === 'groupTitleModal') closeTitleModal();
+      });
+      document.getElementById('groupTitleForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nextTitle = document.getElementById('groupTitleInput').value.trim();
+        if (!nextTitle) {
+          showToast('សូមបញ្ចូលឈ្មោះកម្មវិធី', 'error');
+          return;
+        }
+        appState.groupTitle = nextTitle;
+        saveAppState();
+        renderAll();
+        closeTitleModal();
+        showToast('បានកែឈ្មោះកម្មវិធីរួចរាល់');
+      });
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+      document.getElementById('confirmModal').addEventListener('click', (e) => {
+        if (e.target.id === 'confirmModal') closeConfirmModal();
+      });
+      document.getElementById('confirmAcceptBtn').addEventListener('click', () => {
+        const fn = pendingConfirmFn;
+        closeConfirmModal();
+        if (typeof fn === 'function') fn();
+      });
+
+      document.getElementById('tgBotTokenInput').value = tgConfig.botToken;
+      document.getElementById('tgGroupChatIdInput').value = tgConfig.chatId;
+      document.getElementById('tgAutoNotifyToggle').checked = tgConfig.autoNotify;
+
+      document.getElementById('saveTgConfigBtn').addEventListener('click', () => {
+        saveTelegramConfig({
+          botToken: document.getElementById('tgBotTokenInput').value,
+          chatId: document.getElementById('tgGroupChatIdInput').value,
+          autoNotify: document.getElementById('tgAutoNotifyToggle').checked,
+        });
+        showToast('បានរក្សាទុកការកំណត់ Telegram រួចរាល់');
+      });
+
+      document.getElementById('tgAutoNotifyToggle').addEventListener('change', () => {
+        saveTelegramConfig({
+          botToken: document.getElementById('tgBotTokenInput').value,
+          chatId: document.getElementById('tgGroupChatIdInput').value,
+          autoNotify: document.getElementById('tgAutoNotifyToggle').checked,
+        });
+      });
+
+      document.getElementById('refreshTgReportBtn').addEventListener('click', () => {
+        document.getElementById('tgSummaryPreview').value = buildKhmerSummaryText();
+        showToast('បានធ្វើបច្ចុប្បន្នភាពរបាយការណ៍');
+      });
+
+      document.getElementById('testTgConnectionBtn').addEventListener('click', () => {
+        saveTelegramConfig({
+          botToken: document.getElementById('tgBotTokenInput').value,
+          chatId: document.getElementById('tgGroupChatIdInput').value,
+          autoNotify: document.getElementById('tgAutoNotifyToggle').checked,
+        });
+        const msg = `✅ <b>សាកល្បងតភ្ជាប់ក្រុម Telegram</b>\nកម្មវិធី៖ ${escapeHTML(appState.groupTitle)}\nស្ថានភាព៖ ភ្ជាប់បានជោគជ័យ (KHR / ៛)`;
+        sendTelegramMessage(msg, { successMsg: 'សាកល្បងផ្ញើទៅក្រុម Telegram ជោគជ័យ' });
+      });
+
+      document.getElementById('sendTgSummaryBtn').addEventListener('click', () => {
+        saveTelegramConfig({
+          botToken: document.getElementById('tgBotTokenInput').value,
+          chatId: document.getElementById('tgGroupChatIdInput').value,
+          autoNotify: document.getElementById('tgAutoNotifyToggle').checked,
+        });
+        const textToSend =
+          document.getElementById('tgSummaryPreview').value.trim() || buildKhmerSummaryText();
+        sendTelegramMessage(escapeHTML(textToSend), {
+          successMsg: 'បានផ្ញើរបាយការណ៍ទៅក្រុម Telegram រួចរាល់',
+        });
+      });
+
+      const autoImpEl = document.getElementById('tgAutoImportToggle');
+      if (autoImpEl) {
+        autoImpEl.checked = tgAutoImport;
+        autoImpEl.addEventListener('change', () => {
+          tgAutoImport = autoImpEl.checked;
+          writeKey('khmer_shared_expense_tg_auto_import_v1', tgAutoImport ? '1' : '0');
+          showToast(
+            tgAutoImport
+              ? 'បានបើកការបញ្ចូលស្វ័យប្រវត្តិពេលទាញសារពី Telegram'
+              : 'បានបិទការបញ្ចូលស្វ័យប្រវត្តិពេលទាញសារពី Telegram',
+            'info'
+          );
+        });
+      }
+
+      const autoPollEl = document.getElementById('tgAutoPollToggle');
+      const pollSecEl = document.getElementById('tgPollIntervalSelect');
+      const autoReplyEl = document.getElementById('tgAutoReplyCmdToggle');
+      const clearInboxBtn = document.getElementById('clearTgInboxBtn');
+
+      if (pollSecEl) {
+        pollSecEl.value = String(tgPollSec);
+        pollSecEl.addEventListener('change', () => {
+          tgPollSec = Number(pollSecEl.value) || 20;
+          writeKey(TG_POLL_SEC_KEY, String(tgPollSec));
+          restartTelegramAutoPoll();
+        });
+      }
+
+      if (autoPollEl) {
+        autoPollEl.checked = tgAutoPoll;
+        autoPollEl.addEventListener('change', () => {
+          tgAutoPoll = autoPollEl.checked;
+          writeKey(TG_AUTO_POLL_KEY, tgAutoPoll ? '1' : '0');
+          restartTelegramAutoPoll();
+          showToast(
+            tgAutoPoll
+              ? `បានបើក Auto-Poll រៀងរាល់ ${tgPollSec} វិនាទី`
+              : 'បានបិទ Auto-Poll',
+            'info'
+          );
+        });
+      }
+
+      if (autoReplyEl) {
+        autoReplyEl.checked = tgAutoReplyCmd;
+        autoReplyEl.addEventListener('change', () => {
+          tgAutoReplyCmd = autoReplyEl.checked;
+          writeKey(TG_AUTO_REPLY_KEY, tgAutoReplyCmd ? '1' : '0');
+          showToast(
+            tgAutoReplyCmd
+              ? 'បានបើកការឆ្លើយរបាយការណ៍ស្វ័យប្រវត្តិពេលមានសារ /summary'
+              : 'បានបិទការឆ្លើយ /summary ស្វ័យប្រវត្តិ',
+            'info'
+          );
+        });
+      }
+
+      if (clearInboxBtn) {
+        clearInboxBtn.addEventListener('click', () => {
+          tgInboxMessages = [];
+          renderTgInbox();
+          const st = document.getElementById('tgInboxStatus');
+          if (st) {
+            st.textContent =
+              'ផ្ញើសារចូល Group ដូចជា «សុខា ចូលរួម 50000» ឬ «ដារ៉ា ចំណាយ 20000 កាហ្វេ» ឬ «/summary» រួចចុចទាញសារ';
+          }
+        });
+      }
+
+      restartTelegramAutoPoll();
+
+      document.getElementById('fetchTgUpdatesBtn').addEventListener('click', () => {
+        saveTelegramConfig({
+          botToken: document.getElementById('tgBotTokenInput').value,
+          chatId: document.getElementById('tgGroupChatIdInput').value,
+          autoNotify: document.getElementById('tgAutoNotifyToggle').checked,
+        });
+        fetchTelegramChatUpdates();
+      });
+
+      document.getElementById('copyTgReportBtn').addEventListener('click', () => {
+        copyTextToClipboard(
+          document.getElementById('tgSummaryPreview').value.trim() || buildKhmerSummaryText()
+        );
+      });
+
+      document.getElementById('exportJsonBtn').addEventListener('click', handleExportJSON);
+      const fileInput = document.getElementById('importJsonFileInput');
+      document.getElementById('importJsonBtn').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', handleImportJSON);
+      document.getElementById('resetDemoBtn').addEventListener('click', handleResetDemo);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      checkStorage();
+      appState = loadAppState();
+      tgConfig = loadTelegramConfig();
+      recognitionInstance = initSpeechRecognition();
+      bindAllEvents();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
